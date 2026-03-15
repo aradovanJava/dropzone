@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drops — DropZone</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0a0a0a; --surface: #111; --surface-2: #1a1a1a;
+            --border: #2a2a2a; --accent: #ff4d00; --accent-hover: #e64400;
+            --text: #f0f0f0; --text-muted: #888;
+            --success: #22c55e; --danger: #ef4444; --warning: #f59e0b;
+        }
+        body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+        a { color: var(--accent); text-decoration: none; }
+
+        .navbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+        .navbar-brand { font-size: 1.2rem; font-weight: 900; color: var(--accent); letter-spacing: -0.5px; }
+        .navbar-nav { display: flex; align-items: center; gap: 1.5rem; list-style: none; }
+        .navbar-nav a { color: var(--text-muted); font-size: 0.875rem; }
+        .navbar-nav a:hover { color: var(--text); }
+        .user-badge { background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px; padding: 0.2rem 0.7rem; font-size: 0.78rem; color: var(--text-muted); }
+
+        .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.42rem 1rem; border-radius: 6px; border: 1px solid transparent; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background 0.15s; text-decoration: none; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+        .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+        .btn-outline:hover { background: var(--surface-2); color: var(--text); }
+        .btn-sm { padding: 0.28rem 0.65rem; font-size: 0.78rem; }
+        .btn-danger-sm { background: transparent; color: var(--danger); border: 1px solid var(--danger); border-radius: 6px; padding: 0.28rem 0.65rem; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+        .btn-danger-sm:hover { background: var(--danger); color: #fff; }
+
+        .main { max-width: 1150px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+        .page-title { font-size: 1.4rem; font-weight: 800; }
+
+        .search-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
+        .sg { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 140px; }
+        .sg label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+        .form-control, .form-select { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 0.45rem 0.7rem; border-radius: 6px; font-size: 0.875rem; appearance: none; width: 100%; }
+        .form-control:focus, .form-select:focus { outline: none; border-color: var(--accent); }
+        .form-control::placeholder { color: var(--text-muted); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; transition: border-color 0.15s; }
+        .card:hover { border-color: var(--accent); }
+
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+        .card-name { font-weight: 700; font-size: 0.95rem; }
+        .card-name a { color: var(--text); }
+        .card-name a:hover { color: var(--accent); }
+        .card-brand { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.1rem; }
+
+        .badge { display: inline-block; padding: 0.18rem 0.5rem; border-radius: 4px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
+        .badge-sneakers        { background: rgba(255,77,0,0.15);   color: #ff7a40; border: 1px solid rgba(255,77,0,0.3); }
+        .badge-apparel         { background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+        .badge-accessories     { background: rgba(20,184,166,0.15); color: #2dd4bf; border: 1px solid rgba(20,184,166,0.3); }
+        .badge-collab          { background: rgba(236,72,153,0.15); color: #f472b6; border: 1px solid rgba(236,72,153,0.3); }
+        .badge-limited_edition { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+        .badge-vintage         { background: rgba(163,163,163,0.15); color: #a3a3a3; border: 1px solid rgba(163,163,163,0.3); }
+        .badge-upcoming   { background: rgba(245,158,11,0.15); color: var(--warning); }
+        .badge-available  { background: rgba(34,197,94,0.15);  color: var(--success); }
+        .badge-copped     { background: rgba(34,197,94,0.2);   color: var(--success); font-weight: 800; }
+        .badge-missed     { background: rgba(239,68,68,0.15);  color: var(--danger); }
+        .badge-sold_out   { background: rgba(239,68,68,0.1);   color: #f87171; }
+        .badge-watchlist  { background: rgba(99,102,241,0.15); color: #818cf8; }
+
+        .price-row { display: flex; gap: 1rem; align-items: center; }
+        .price-retail  { font-size: 0.85rem; color: var(--text-muted); }
+        .price-resell  { font-size: 0.85rem; color: var(--success); font-weight: 700; }
+        .drop-date { font-size: 0.78rem; color: var(--text-muted); }
+
+        .card-notes { color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+
+        .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-muted); }
+        .empty-state h3 { color: var(--text); margin-bottom: 0.5rem; }
+        .alert-success { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1.25rem; font-size: 0.875rem; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: var(--success); }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/drops}">DropZone</a>
+    <ul class="navbar-nav">
+        <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/drops/new}">+ New Drop</a></li>
+        <li><a href="/swagger-ui.html" target="_blank">API Docs</a></li>
+        <li><span class="user-badge" sec:authentication="name">user</span></li>
+        <li>
+            <form th:action="@{/auth/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+
+<div class="main">
+
+    <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
+
+    <div class="page-header">
+        <h1 class="page-title">Drop Tracker</h1>
+        <span class="user-badge" th:text="${drops.size()} + ' drops'"></span>
+    </div>
+
+    <form class="search-bar" th:action="@{/drops}" method="get">
+        <div class="sg" style="flex:2; min-width:200px;">
+            <label>Search</label>
+            <input class="form-control" type="text" name="query" th:value="${query}" placeholder="Name or brand...">
+        </div>
+        <div class="sg">
+            <label>Category</label>
+            <select class="form-select" name="category">
+                <option value="">All</option>
+                <option th:each="c : ${categories}" th:value="${c}"
+                        th:text="${#strings.replace(c.name(),'_',' ')}"
+                        th:selected="${selectedCategory == c}"></option>
+            </select>
+        </div>
+        <div class="sg">
+            <label>Status</label>
+            <select class="form-select" name="status">
+                <option value="">All</option>
+                <option th:each="s : ${statuses}" th:value="${s}"
+                        th:text="${#strings.replace(s.name(),'_',' ')}"
+                        th:selected="${selectedStatus == s}"></option>
+            </select>
+        </div>
+        <div class="sg">
+            <label>Brand</label>
+            <input class="form-control" type="text" name="brand" th:value="${brand}" placeholder="e.g. Nike">
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:flex-end;">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a th:href="@{/drops}" class="btn btn-outline">Clear</a>
+        </div>
+    </form>
+
+    <div th:if="${drops.isEmpty()}" class="empty-state">
+        <h3>No drops found</h3>
+        <p>Try different filters or add a new drop.</p>
+    </div>
+
+    <div class="grid" th:unless="${drops.isEmpty()}">
+        <div class="card" th:each="drop : ${drops}">
+            <div class="card-top">
+                <div>
+                    <div class="card-name">
+                        <a th:href="@{/drops/{id}(id=${drop.id})}" th:text="${drop.name}"></a>
+                    </div>
+                    <div class="card-brand" th:text="${drop.brand}"></div>
+                </div>
+                <span class="badge"
+                      th:classappend="'badge-' + ${#strings.toLowerCase(drop.status.name())}"
+                      th:text="${#strings.replace(drop.status.name(),'_',' ')}"></span>
+            </div>
+
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <span class="badge"
+                      th:classappend="'badge-' + ${#strings.toLowerCase(drop.category.name())}"
+                      th:text="${#strings.replace(drop.category.name(),'_',' ')}"></span>
+                <span th:if="${drop.colorway != null and !drop.colorway.isBlank()}"
+                      style="font-size:0.75rem; color:var(--text-muted);" th:text="${drop.colorway}"></span>
+            </div>
+
+            <div class="price-row">
+                <span class="price-retail" th:if="${drop.retailPrice != null}"
+                      th:text="'Retail: €' + ${drop.retailPrice}"></span>
+                <span class="price-resell" th:if="${drop.resellPrice != null}"
+                      th:text="'Resell: €' + ${drop.resellPrice}"></span>
+            </div>
+
+            <div class="drop-date" th:if="${drop.dropDate != null}"
+                 th:text="'Drop: ' + ${#temporals.format(drop.dropDate, 'dd. MM. yyyy.')}"></div>
+
+            <p class="card-notes" th:if="${drop.notes != null and !drop.notes.isBlank()}"
+               th:text="${drop.notes}"></p>
+
+            <div class="card-actions" sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/drops/edit/{id}(id=${drop.id})}" class="btn btn-outline btn-sm">Edit</a>
+                <form th:action="@{/drops/delete/{id}(id=${drop.id})}" method="post"
+                      onsubmit="return confirm('Remove this drop?')">
+                    <button type="submit" class="btn-danger-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${editMode} ? 'Edit Drop — DropZone' : 'New Drop — DropZone'">Form — DropZone</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0a0a0a; --surface: #111; --surface-2: #1a1a1a;
+            --border: #2a2a2a; --accent: #ff4d00; --accent-hover: #e64400;
+            --text: #f0f0f0; --text-muted: #888; --danger: #ef4444;
+        }
+        body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+        a { color: var(--accent); text-decoration: none; }
+        .navbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; height: 56px; }
+        .navbar-brand { font-size: 1.2rem; font-weight: 900; color: var(--accent); letter-spacing: -0.5px; }
+        .btn { display: inline-flex; align-items: center; padding: 0.42rem 1rem; border-radius: 6px; border: 1px solid transparent; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background 0.15s; text-decoration: none; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+        .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+        .btn-outline:hover { background: var(--surface-2); color: var(--text); }
+        .main { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; }
+        .breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+        .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; }
+        .form-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 1.5rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .fg { display: flex; flex-direction: column; gap: 0.35rem; }
+        .fg.full { grid-column: 1 / -1; }
+        .fg label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+        .required::after { content: ' *'; color: var(--danger); }
+        .form-control, .form-select { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.9rem; appearance: none; width: 100%; transition: border-color 0.15s; }
+        .form-control:focus, .form-select:focus { outline: none; border-color: var(--accent); }
+        .form-control::placeholder { color: var(--text-muted); }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+        .field-error { color: var(--danger); font-size: 0.78rem; }
+        .section-divider { grid-column: 1 / -1; border: none; border-top: 1px solid var(--border); margin: 0.5rem 0; }
+        .form-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/drops}">DropZone</a>
+</nav>
+
+<div class="main">
+    <div class="breadcrumb">
+        <a th:href="@{/drops}">Tracker</a> /
+        <span th:text="${editMode} ? 'Edit drop' : 'New drop'"></span>
+    </div>
+
+    <div class="form-card">
+        <h2 class="form-title" th:text="${editMode} ? 'Edit drop' : 'Track a new drop'"></h2>
+
+        <form th:action="${editMode} ? @{/drops/edit/{id}(id=${drop.id})} : @{/drops/new}"
+              method="post" th:object="${drop}">
+
+            <div class="form-grid">
+
+                <div class="fg full">
+                    <label class="required">Name</label>
+                    <input class="form-control" type="text" th:field="*{name}" placeholder="e.g. Air Jordan 1 Retro High OG">
+                    <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                </div>
+
+                <div class="fg">
+                    <label class="required">Brand</label>
+                    <input class="form-control" type="text" th:field="*{brand}" placeholder="e.g. Nike">
+                    <span class="field-error" th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}"></span>
+                </div>
+
+                <div class="fg">
+                    <label>Colorway</label>
+                    <input class="form-control" type="text" th:field="*{colorway}" placeholder="e.g. University Blue">
+                </div>
+
+                <div class="fg">
+                    <label class="required">Category</label>
+                    <select class="form-select" th:field="*{category}">
+                        <option value="">Select...</option>
+                        <option th:each="c : ${categories}" th:value="${c}"
+                                th:text="${#strings.replace(c.name(),'_',' ')}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+                </div>
+
+                <div class="fg">
+                    <label class="required">Status</label>
+                    <select class="form-select" th:field="*{status}">
+                        <option value="">Select...</option>
+                        <option th:each="s : ${statuses}" th:value="${s}"
+                                th:text="${#strings.replace(s.name(),'_',' ')}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
+                </div>
+
+                <hr class="section-divider">
+
+                <div class="fg">
+                    <label>SKU / Style Code</label>
+                    <input class="form-control" type="text" th:field="*{sku}" placeholder="e.g. 555088-134">
+                </div>
+
+                <div class="fg">
+                    <label>Drop Date</label>
+                    <input class="form-control" type="date" th:field="*{dropDate}">
+                </div>
+
+                <div class="fg">
+                    <label>Retail Price (€)</label>
+                    <input class="form-control" type="number" th:field="*{retailPrice}" min="0" step="0.01" placeholder="0.00">
+                    <span class="field-error" th:if="${#fields.hasErrors('retailPrice')}" th:errors="*{retailPrice}"></span>
+                </div>
+
+                <div class="fg">
+                    <label>Est. Resell Price (€)</label>
+                    <input class="form-control" type="number" th:field="*{resellPrice}" min="0" step="0.01" placeholder="0.00">
+                    <span class="field-error" th:if="${#fields.hasErrors('resellPrice')}" th:errors="*{resellPrice}"></span>
+                </div>
+
+                <div class="fg full">
+                    <label>Retailer URL</label>
+                    <input class="form-control" type="url" th:field="*{retailerUrl}" placeholder="https://...">
+                </div>
+
+                <div class="fg full">
+                    <label>Notes</label>
+                    <textarea class="form-control" th:field="*{notes}" placeholder="Personal notes, sizing tips, copping strategy..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/drops}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary"
+                        th:text="${editMode} ? 'Save changes' : 'Add to tracker'"></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>
